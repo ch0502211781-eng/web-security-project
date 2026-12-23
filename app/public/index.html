@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MiniWatch | מועדון המלצות</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#">
+      <span class="brand-mark">M<span>✦</span></span>
+      <span>MiniWatch<small>ההמלצה הבאה שלך מתחילה כאן</small></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#feed">הקהילה</a>
+      <a href="#write">כתיבת המלצה</a>
+      <a href="#account">האזור האישי</a>
+    </nav>
+    <div class="top-actions">
+      <span id="header-user" class="header-user hidden"></span>
+      <button id="auth-open" class="button button-light">התחברות</button>
+      <button id="logout-button" class="button button-outline hidden">התנתקות</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="live-dot"></span> המועדון של מי שתמיד מחפשת מה לראות</div>
+        <h1>סיפור טוב.<br><span>המלצה טובה יותר.</span></h1>
+        <p>מגלות יחד סרטים וסדרות, משתפות מה אהבנו ושומרות את כל ההמלצות במקום אחד.</p>
+        <div class="hero-buttons">
+          <a href="#feed" class="button button-primary">לגלות המלצות <span>←</span></a>
+          <button id="hero-register" class="button button-glass">הצטרפות למועדון</button>
+        </div>
+        <div class="hero-note"><span>✦</span> קהילה קטנה של טעם גדול</div>
+      </div>
+      <div class="hero-art">
+        <div class="poster poster-back"><span>NOW<br>SHOWING</span><b>01</b></div>
+        <div class="poster poster-front">
+          <div class="poster-shine"></div>
+          <span class="poster-tag">YOUR NEXT FAVORITE</span>
+          <div class="poster-play">▶</div>
+          <strong>GOOD<br>STORIES<br><i>LIVE HERE.</i></strong>
+          <small>MINIWATCH CLUB · EST. 2026</small>
+        </div>
+        <div class="floating-rating">★★★★★<small>חמש מתוך חמש</small></div>
+        <div class="floating-ticket">✦ WATCH<br>TOGETHER</div>
+      </div>
+    </section>
+
+    <section class="stats-row">
+      <div><strong>01</strong><span>מקום אחד להמלצות</span></div>
+      <div><strong>✦</strong><span>טעם אישי, קהילה אחת</span></div>
+      <div><strong>∞</strong><span>תמיד יש מה לראות</span></div>
+    </section>
+
+    <section id="feed" class="section feed-section">
+      <div class="section-heading">
+        <div><div class="eyebrow">THE COMMUNITY</div><h2>מה רואות <span>השבוע?</span></h2><p>המלצות טריות מהחברות במועדון</p></div>
+        <span class="section-count">01 / COMMUNITY FEED</span>
+      </div>
+      <div id="posts-list" class="posts-grid"></div>
+    </section>
+
+    <section class="join-banner">
+      <div><span class="eyebrow">YOUR WATCHLIST, YOUR PEOPLE</span><h2>ההמלצה שלך<br>יכולה להיות הבאה בתור.</h2></div>
+      <button id="banner-register" class="button button-primary">אני מצטרפת <span>←</span></button>
+      <div class="banner-star">✳</div>
+    </section>
+
+    <section id="write" class="section write-section">
+      <div class="section-heading">
+        <div><div class="eyebrow">SHARE THE LOVE</div><h2>יש לך <span>המלצה?</span></h2><p>ספרי לנו מה שווה את הזמן שלנו.</p></div>
+        <span class="section-count">02 / YOUR REVIEW</span>
+      </div>
+      <div class="form-card">
+        <div class="form-intro"><div class="form-icon">✎</div><div><h3>כותבות ביקורת קצרה</h3><p>בלי ספוילרים, רק מה שגרם לך ללחוץ על הפרק הבא.</p></div></div>
+        <form id="post-form" class="post-form">
+          <label>שם הסרט או הסדרה<input id="post-title" maxlength="80" placeholder="למשל: The Glory" required></label>
+          <div class="form-two">
+            <label>סוג<select id="post-category"><option>סדרה</option><option>סרט</option></select></label>
+            <label>הדירוג שלך<select id="post-rating"><option value="5">★★★★★ · מושלם</option><option value="4">★★★★☆ · מעולה</option><option value="3">★★★☆☆ · נחמד</option><option value="2">★★☆☆☆ · פחות התחברתי</option><option value="1">★☆☆☆☆ · לא בשבילי</option></select></label>
+          </div>
+          <label>מה חשבת עליה?<textarea id="post-text" rows="3" maxlength="500" placeholder="חובה לראות! במיוחד אם את אוהבת..." required></textarea></label>
+          <div class="form-bottom"><span>עד 500 תווים</span><button class="button button-primary" type="submit">פרסום המלצה <span>↗</span></button></div>
+        </form>
+        <p id="post-message" class="message" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="account" class="section account-section">
+      <div class="section-heading">
+        <div><div class="eyebrow">MEMBER SPACE</div><h2>הפינה <span>שלך.</span></h2><p>החשבון, הפרטים והנקודות שלך במקום אחד.</p></div>
+        <span class="section-count">03 / MY ACCOUNT</span>
+      </div>
+      <div id="account-locked" class="locked-card"><div class="lock-icon">⌑</div><div><h3>האזור האישי מחכה לך</h3><p>התחברי או הירשמי כדי לנהל את החשבון ולצבור נקודות.</p></div><button id="account-login" class="button button-primary">להתחברות</button></div>
+      <div id="account-content" class="account-grid hidden">
+        <div class="profile-card">
+          <div class="profile-avatar" id="profile-avatar">M</div><span class="member-label">MINIWATCH MEMBER</span>
+          <h3 id="profile-name">חברה במועדון</h3><p id="profile-email"></p>
+          <div class="points-box"><span>הנקודות שלך</span><strong id="profile-points">100</strong><small>✦ נקודות MiniWatch</small></div>
+        </div>
+        <div class="settings-card">
+          <div class="settings-block"><span class="eyebrow">ACCOUNT SETTINGS</span><h3>עדכון כתובת אימייל</h3><p>עדכני את כתובת האימייל שמחוברת לחשבון שלך.</p>
+            <form id="email-form" class="inline-form"><input id="new-email" type="email" placeholder="כתובת אימייל חדשה" required><button class="button button-primary">שמירה</button></form><p id="email-message" class="message" aria-live="polite"></p>
+          </div>
+          <div class="settings-divider"></div>
+          <div class="settings-block"><span class="eyebrow">SHARE THE POINTS</span><h3>העברת נקודות לחברה</h3><p>אפשר לשלוח נקודות לחברה אחרת במועדון.</p>
+            <form id="transfer-form" class="transfer-form"><input id="recipient-email" type="email" placeholder="האימייל של החברה" required><input id="transfer-amount" type="number" min="1" placeholder="כמות נקודות" required><button class="button button-dark">העברת נקודות ↗</button></form><p id="transfer-message" class="message" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer><a class="brand footer-brand" href="#"><span class="brand-mark">M<span>✦</span></span><span>MiniWatch<small>GOOD STORIES LIVE HERE</small></span></a><span>נוצר באהבה לחובבות צפייה ✦</span><span>© 2026 MiniWatch Club</span></footer>
+
+  <div id="auth-modal" class="modal hidden">
+    <div class="modal-backdrop" data-close="true"></div>
+    <div class="modal-card">
+      <button id="modal-close" class="modal-close" aria-label="סגירה">×</button>
+      <div class="modal-logo">M✦</div><span class="eyebrow">WELCOME TO THE CLUB</span>
+      <h2 id="modal-title">טוב שחזרת.</h2><p id="modal-subtitle">התחברי כדי להמשיך לגלות המלצות.</p>
+      <div class="auth-tabs"><button id="login-tab" class="active">התחברות</button><button id="register-tab">הרשמה</button></div>
+      <form id="auth-form">
+        <label id="name-field" class="hidden">איך קוראים לך?<input id="auth-name" placeholder="השם שלך"></label>
+        <label>כתובת אימייל<input id="auth-email" type="email" placeholder="name@example.com" required></label>
+        <label>סיסמה<input id="auth-password" type="password" minlength="6" placeholder="לפחות 6 תווים" required></label>
+        <button id="auth-submit" class="button button-primary auth-submit">התחברות למועדון <span>↗</span></button>
+      </form>
+      <p id="auth-message" class="message" aria-live="polite"></p>
+      <small class="modal-footnote">MiniWatch · Your little corner of cinema</small>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="script.js"></script>
+</body>
+</html>
