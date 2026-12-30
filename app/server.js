@@ -4,8 +4,11 @@ const bcrypt = require("bcryptjs");
 const fs = require("fs");
 const path = require("path");
 
+const config = require("./config");
+const security = require("./security");
+
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 const DATA_DIR = path.join(__dirname, "data");
 const DATA_FILE = path.join(DATA_DIR, "database.json");
 
@@ -57,18 +60,26 @@ function writeDatabase(database) {
 }
 
 app.use(express.json());
+// גם urlencoded, כדי ששרת התוקף יוכל לשלוח טופס CSRF קלאסי (ללא preflight).
+app.use(express.urlencoded({ extended: false }));
+
+// כותרות CORS ואבטחה לפי השלב - חייבות לרוץ לפני הגשת הקבצים הסטטיים,
+// כדי שגם דף הבית (index.html) יקבל את כותרות ההקשחה. גם מענה ל-preflight.
+app.use((req, res, next) => {
+  security.applyCors(req, res);
+  security.applySecurityHeaders(res);
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+  next();
+});
+
 app.use(express.static(path.join(__dirname, "public")));
 
 app.use(session({
   secret: process.env.SESSION_SECRET || "miniwatch-local-development-secret",
   resave: false,
   saveUninitialized: false,
-  cookie: {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: false,
-    maxAge: 1000 * 60 * 60 * 4
-  }
+  // אפשרויות העוגייה נקבעות לפי השלב (ראו security.js).
+  cookie: security.sessionCookieOptions()
 }));
 
 function getCurrentUser(req) {
@@ -96,6 +107,16 @@ function requireLogin(req, res, next) {
 
 app.get("/api/me", (req, res) => {
   res.json({ user: getCurrentUser(req) });
+});
+
+// מחזיר את השלב הנוכחי, כדי שה-UI יציג תווית לצילומי המסך.
+app.get("/api/config", (req, res) => {
+  res.json({ stage: config.stage });
+});
+
+// מחזיר אסימון CSRF לסשן (בשימוש בשלב ההקשחה).
+app.get("/api/csrf", (req, res) => {
+  res.json({ csrfToken: security.ensureCsrfToken(req) });
 });
 
 app.post("/api/register", async (req, res) => {
@@ -159,9 +180,14 @@ app.post("/api/logout", (req, res) => {
 
 app.get("/api/posts", (req, res) => {
   const database = readDatabase();
-  const posts = [...database.posts].sort((a, b) =>
-    new Date(b.createdAt) - new Date(a.createdAt)
-  );
+  const posts = [...database.posts]
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    // חולשה 1 (XSS): הסינון מתבצע בעת ההחזרה, לפי השלב הנוכחי.
+    .map(post => ({
+      ...post,
+      title: security.sanitizeForXss(post.title),
+      text: security.sanitizeForXss(post.text)
+    }));
   res.json({ posts });
 });
 
@@ -188,6 +214,8 @@ app.post("/api/posts", requireLogin, (req, res) => {
 });
 
 app.patch("/api/account/email", requireLogin, (req, res) => {
+  // חולשה 2 (CSRF): הגנה לפי השלב לפני ביצוע הפעולה הרגישה.
+  if (!security.csrfGuard(req, res)) return;
   const { email } = req.body;
   const normalizedEmail = String(email || "").trim().toLowerCase();
   if (!normalizedEmail || !normalizedEmail.includes("@")) {
@@ -206,6 +234,8 @@ app.patch("/api/account/email", requireLogin, (req, res) => {
 });
 
 app.post("/api/points/transfer", requireLogin, (req, res) => {
+  // חולשה 2 (CSRF): הגנה לפי השלב לפני העברת הנקודות.
+  if (!security.csrfGuard(req, res)) return;
   const { recipientEmail, amount } = req.body;
   const points = Number(amount);
 
@@ -231,4 +261,5 @@ app.post("/api/points/transfer", requireLogin, (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`MiniWatch is running at http://localhost:${PORT}`);
+  console.log(`>> STAGE = ${config.stage}  (vuln | partial | hardened)`);
 });

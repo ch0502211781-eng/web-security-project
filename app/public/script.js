@@ -4,12 +4,15 @@ const authMessage = document.getElementById("auth-message");
 const nameField = document.getElementById("name-field");
 let authMode = "login";
 let currentUser = null;
+let csrfToken = null;
 
 async function api(url, options = {}) {
-  const response = await fetch(url, {
-    headers: { "Content-Type": "application/json" },
-    ...options
-  });
+  const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+  // צירוף אסימון ה-CSRF לכל בקשה משנה-מצב (נדרש בשלב ההקשחה).
+  if (csrfToken && options.method && options.method !== "GET") {
+    headers["X-CSRF-Token"] = csrfToken;
+  }
+  const response = await fetch(url, { ...options, headers });
   const data = await response.json();
   if (!response.ok) throw new Error(data.message || "משהו השתבש. נסי שוב.");
   return data;
@@ -87,7 +90,9 @@ function renderPosts(posts) {
     const title = document.createElement("h3");
     title.textContent = post.title;
     const review = document.createElement("p");
-    review.textContent = post.text;
+    // חולשה 1 (XSS): גוף ההמלצה מוצג עם innerHTML - זהו ה-sink.
+    // בשלב ההקשחה השרת מקודד את התוכן ולכן הוא מוצג כטקסט בלבד.
+    review.innerHTML = post.text;
 
     const authorRow = document.createElement("div");
     authorRow.className = "post-author";
@@ -220,10 +225,35 @@ document.getElementById("transfer-form").addEventListener("submit", async event 
   }
 });
 
+// תווית פינתית שמציגה את השלב הנוכחי - עוזרת לצילומי המסך לדוח.
+async function showStageBadge() {
+  try {
+    const { stage } = await api("/api/config");
+    const badge = document.createElement("div");
+    badge.id = "stage-badge";
+    badge.textContent = "STAGE: " + stage;
+    badge.style.cssText =
+      "position:fixed;bottom:12px;left:12px;z-index:9999;padding:6px 12px;" +
+      "border-radius:999px;font:600 12px system-ui;color:#fff;letter-spacing:.5px;" +
+      "box-shadow:0 4px 12px rgba(0,0,0,.25);" +
+      "background:" + (stage === "vuln" ? "#dc2626" : stage === "partial" ? "#d97706" : "#16a34a");
+    document.body.appendChild(badge);
+  } catch (_) { /* לא קריטי */ }
+}
+
+async function loadCsrfToken() {
+  try {
+    const data = await api("/api/csrf");
+    csrfToken = data.csrfToken;
+  } catch (_) { /* לא קריטי */ }
+}
+
 async function startApp() {
   try {
+    await loadCsrfToken();
     await refreshUser();
     await loadPosts();
+    await showStageBadge();
   } catch (error) {
     showToast(error.message);
   }
